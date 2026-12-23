@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sample job application</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; }
+    label, .application-label, .question, legend { display: block; margin-top: 1rem; font-weight: 600; }
+    input:not([type=radio]), select, textarea { display: block; width: 100%; padding: 0.4rem; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+  <!--
+    A practice form that mixes the labelling styles used by real application sites.
+    data-expect* attributes are what the automated test (fill-test.html) expects after filling.
+  -->
+  <h1>Apply: Product Analyst</h1>
+  <form>
+    <!-- <label for>, like Greenhouse -->
+    <label for="first_name">First Name *</label>
+    <input id="first_name" name="first_name" data-expect="Jane">
+
+    <!-- Label wrapping the input -->
+    <label>Last name <input name="lname" data-expect="Doe"></label>
+
+    <!-- Placeholder only; the profile leaves this blank -->
+    <input placeholder="Preferred name" data-expect="">
+
+    <!-- aria-label only -->
+    <input type="email" aria-label="Email address" data-expect="jane@example.com">
+
+    <!-- name attribute only -->
+    <input type="tel" name="phone" data-expect="+1 555 010 0199">
+
+    <label for="cc">Phone country code</label>
+    <select id="cc" data-expect="">
+      <option value="">Select…</option>
+      <option value="+1">+1</option>
+      <option value="+44">+44</option>
+    </select>
+
+    <!-- Lever-style label in a separate div -->
+    <div class="application-question">
+      <div class="application-label">Current location</div>
+      <div class="application-field"><input name="loc" data-expect="Boston, Massachusetts"></div>
+    </div>
+
+    <label for="addr1">Address line 1</label>
+    <input id="addr1" data-expect="12 Main St">
+    <label for="addr2">Address line 2</label>
+    <input id="addr2" data-expect="">
+
+    <label for="city">City</label>
+    <input id="city" data-expect="Boston">
+
+    <label for="state">State</label>
+    <select id="state" data-expect="MA">
+      <option value="">Select…</option>
+      <option value="CA">California</option>
+      <option value="MA">Massachusetts</option>
+      <option value="NY">New York</option>
+    </select>
+
+    <label for="zip">ZIP code</label>
+    <input id="zip" data-expect="02110">
+
+    <label for="country">Country</label>
+    <select id="country" data-expect="US">
+      <option value="">Select…</option>
+      <option value="CA">Canada</option>
+      <option value="US">United States of America</option>
+    </select>
+
+    <label>LinkedIn <input name="urls[LinkedIn]" data-expect="https://linkedin.com/in/janedoe"></label>
+    <label>GitHub <input name="urls[GitHub]" data-expect="https://github.com/janedoe"></label>
+    <label>Website <input name="urls[Portfolio]" data-expect="https://janedoe.dev"></label>
+
+    <!-- autocomplete attribute only -->
+    <input autocomplete="organization" data-expect="Acme Corp">
+    <input placeholder="Current job title" data-expect="Data Analyst">
+
+    <div class="question">How many years of professional experience do you have?</div>
+    <input type="number" name="q_501" data-expect="5">
+
+    <div class="question">How many years of experience do you have with Python?</div>
+    <input type="number" name="q_502" data-expect="">
+
+    <!-- Work experience, Workday-style: one entry to start, "Add another" adds more (see script below) -->
+    <h2>Work experience</h2>
+    <div id="experience-list">
+      <div class="experience-entry">
+        <h3>Experience 1</h3>
+        <label for="exp-0-title">Job title</label>
+        <input id="exp-0-title" data-expect="Data Analyst">
+        <label for="exp-0-company">Company</label>
+        <input id="exp-0-company" data-expect="Acme Corp">
+        <label for="exp-0-location">Location</label>
+        <input id="exp-0-location" data-expect="Boston, MA">
+        <fieldset>
+          <legend>From</legend>
+          <select id="exp-0-start-month" aria-label="Month" data-expect="3">
+            <option value="">Month</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+          <input id="exp-0-start-year" aria-label="Year" placeholder="YYYY" data-expect="2021">
+        </fieldset>
+        <fieldset class="exp-end">
+          <legend>To</legend>
+          <select id="exp-0-end-month" aria-label="Month" data-expect="">
+            <option value="">Month</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+          <input id="exp-0-end-year" aria-label="Year" placeholder="YYYY" data-expect="">
+        </fieldset>
+        <label><input type="checkbox" id="exp-0-current" data-expect-checked="true"> I currently work here</label>
+        <label for="exp-0-description">Role description</label>
+        <textarea id="exp-0-description" data-expect="Built reporting dashboards."></textarea>
+      </div>
+    </div>
+    <button type="button" id="add-experience">+ Add another</button>
+
+    <h2>Education</h2>
+    <label for="school">School</label>
+    <input id="school" data-expect="Boston University">
+    <label for="degree">Degree</label>
+    <input id="degree" data-expect="Bachelor of Science">
+    <label for="grad">Graduation year</label>
+    <input id="grad" data-expect="2020">
+
+    <!-- Workday-style skills picker: type, press Enter, pick from the results (see script below) -->
+    <h2>Skills</h2>
+    <div data-automation-id="formField-skills">
+      <label for="skills-search">Type to Add Skills</label>
+      <ul id="skills-picked"></ul>
+      <input id="skills-search" data-automation-id="searchBox" placeholder="Search">
+    </div>
+    <ul id="skills-results" role="listbox"></ul>
+
+    <!-- Yes/No radios inside a fieldset -->
+    <fieldset>
+      <legend>Are you legally authorized to work in the United States?</legend>
+      <label><input type="radio" name="auth" value="1" data-expect-checked="true"> Yes</label>
+      <label><input type="radio" name="auth" value="0" data-expect-checked="false"> No</label>
+    </fieldset>
+
+    <label for="sponsor">Will you now or in the future require sponsorship for employment visa status?</label>
+    <select id="sponsor" data-expect="no">
+      <option value="">Select…</option>
+      <option value="yes">Yes</option>
+      <option value="no">No</option>
+    </select>
+
+    <label for="salary">Desired salary</label>
+    <input id="salary" data-expect="95000">
+    <label for="start">When can you start?</label>
+    <input id="start" data-expect="2 weeks notice">
+
+    <label for="source">How did you hear about this job?</label>
+    <select id="source" data-expect="li">
+      <option value="">Select…</option>
+      <option value="indeed">Indeed</option>
+      <option value="li">LinkedIn</option>
+      <option value="ref">Referral</option>
+    </select>
+
+    <!-- Should be left for the applicant to answer -->
+    <label for="why">Why do you want to work at our company?</label>
+    <textarea id="why" data-expect=""></textarea>
+
+    <label for="cover">Cover letter</label>
+    <textarea id="cover" data-expect="Dear hiring team, I am excited to apply."></textarea>
+
+    <!-- Already answered, so it must not be overwritten -->
+    <label>Pronouns <input value="they/them" data-expect="they/them"></label>
+
+    <!-- Hidden fields must be skipped -->
+    <div style="display:none"><label>First name <input name="first_name_2" data-expect=""></label></div>
+    <input type="hidden" name="first_name_hidden" value="" data-expect="">
+
+    <label for="resume">Resume/CV</label>
+    <input type="file" id="resume" data-expect-file="jane-doe-resume.pdf">
+    <label for="cl-file">Cover letter (upload)</label>
+    <input type="file" id="cl-file" data-expect-file="">
+  </form>
+  <script>
+    // Like real forms: "Add another" copies the entry with fresh ids, and "currently work here" hides the end date
+    const list = document.getElementById("experience-list");
+    document.getElementById("add-experience").addEventListener("click", () => {
+      const n = list.children.length;
+      const entry = list.firstElementChild.cloneNode(true);
+      const renumber = (value) => value.replace(/^exp-\d+/, "exp-" + n);
+      entry.querySelector("h3").textContent = "Experience " + (n + 1);
+      entry.querySelectorAll("[id]").forEach((el) => { el.id = renumber(el.id); });
+      entry.querySelectorAll("label[for]").forEach((el) => { el.htmlFor = renumber(el.htmlFor); });
+      entry.querySelectorAll("[style]").forEach((el) => el.removeAttribute("style"));
+      entry.querySelectorAll("input, select, textarea").forEach((el) => {
+        el.removeAttribute("data-expect");
+        el.removeAttribute("data-expect-checked");
+        if (el.type === "checkbox") el.checked = false; else el.value = "";
+      });
+      list.appendChild(entry);
+    });
+    // Skills picker: Enter searches a fixed catalog; clicking a result adds it as a pill.
+    // Like Workday, each result is a row (role=option) with the name inside it, and clicks are handled
+    // for the inner name only (Workday's React listens at the top and acts on what was clicked),
+    // so a click on the outer row does nothing.
+    const catalog = ["Python (Programming Language)", "SQL", "Tableau (Software)", "Microsoft Excel", "Data Analysis"];
+    const search = document.getElementById("skills-search"), results = document.getElementById("skills-results");
+    search.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { results.innerHTML = ""; return; }
+      if (event.key !== "Enter") return;
+      const query = search.value.trim().toLowerCase();
+      const matches = catalog.filter((name) => name.toLowerCase().includes(query));
+      results.innerHTML = matches.length ? "" : "<li>No Items.</li>";
+      for (const name of matches) {
+        const row = document.createElement("li");
+        row.setAttribute("role", "option");
+        row.setAttribute("data-automation-id", "menuItem");
+        row.innerHTML = '<div data-automation-id="promptLeafNode"><div data-automation-id="promptOption"></div></div>';
+        const option = row.querySelector("[data-automation-id=promptOption]");
+        option.setAttribute("data-automation-label", name);
+        option.textContent = name;
+        results.appendChild(row);
+      }
+    });
+    document.addEventListener("click", (event) => {
+      const option = event.target.closest && event.target.closest("#skills-results [data-automation-id=promptOption]");
+      if (!option) return;
+      const pill = document.createElement("li");
+      pill.setAttribute("data-automation-id", "selectedItem");
+      pill.textContent = option.getAttribute("data-automation-label");
+      document.getElementById("skills-picked").appendChild(pill);
+      results.innerHTML = "";
+    });
+    list.addEventListener("change", (event) => {
+      if (event.target.type !== "checkbox") return;
+      event.target.closest(".experience-entry").querySelector(".exp-end").style.display = event.target.checked ? "none" : "";
+    });
+  </script>
+</body>
+</html>

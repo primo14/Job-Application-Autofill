@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fill test</title>
+</head>
+<body>
+  <!--
+    Runs the real fill script on sample-form.html and checks every field against its data-expect value.
+    Serve the project folder over HTTP (see README), then open /test/fill-test.html.
+  -->
+  <pre id="results">Running…</pre>
+  <iframe id="frame" src="sample-form.html" width="800" height="600"></iframe>
+  <script src="test-profile.js"></script>
+  <script>
+    function loadScript(doc, src) {
+      return new Promise((resolve, reject) => {
+        const script = doc.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load " + src));
+        doc.head.appendChild(script);
+      });
+    }
+
+    function describe(el) {
+      return el.id || el.name || el.getAttribute("placeholder") || el.getAttribute("aria-label") ||
+        el.getAttribute("autocomplete") || el.outerHTML.slice(0, 60);
+    }
+
+    document.getElementById("frame").addEventListener("load", async () => {
+      const out = document.getElementById("results");
+      try {
+        const win = document.getElementById("frame").contentWindow, doc = win.document;
+        await loadScript(doc, "../profile-fields.js");
+        await loadScript(doc, "../fill.js");
+
+        const result = await win.JobAutofill.fill({ profile: TEST_PROFILE, resume: TEST_RESUME, overwrite: false });
+        const lines = [], failures = [];
+
+        for (const el of doc.querySelectorAll("[data-expect]")) {
+          const expected = el.dataset.expect, actual = el.value;
+          (actual === expected ? lines : failures).push(`${actual === expected ? "PASS" : "FAIL"} ${describe(el)}: expected "${expected}", got "${actual}"`);
+        }
+        for (const el of doc.querySelectorAll("[data-expect-checked]")) {
+          const expected = el.dataset.expectChecked === "true";
+          (el.checked === expected ? lines : failures).push(`${el.checked === expected ? "PASS" : "FAIL"} radio ${el.name}=${el.value}: expected checked=${expected}, got ${el.checked}`);
+        }
+        for (const el of doc.querySelectorAll("[data-expect-file]")) {
+          const expected = el.dataset.expectFile, actual = el.files.length ? el.files[0].name : "";
+          (actual === expected ? lines : failures).push(`${actual === expected ? "PASS" : "FAIL"} file ${describe(el)}: expected "${expected}", got "${actual}"`);
+        }
+
+        const total = lines.length + failures.length;
+        out.textContent = [
+          failures.length ? `RESULT: ${failures.length} of ${total} checks FAILED` : `RESULT: all ${total} checks passed`,
+          `Filled: ${result.filled.join(", ")}`,
+          ...failures, ...lines,
+        ].join("\n");
+      } catch (err) {
+        out.textContent = "RESULT: ERROR " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

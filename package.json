@@ -1,0 +1,13 @@
+{
+  "name": "job-app-autofill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that autofills job application forms from a saved profile.",
+  "scripts": {
+    "test": "node test/matcher.test.js && node test/skills.test.js && node test/fill.test.js && node test/options.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0",
+    "pdfjs-dist": "4.10.38"
+  }
+}

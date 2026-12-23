@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Job App Autofill</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <h1>Job App Autofill</h1>
+  <p id="profile-status" class="muted">Loading profile…</p>
+
+  <button id="fill" class="primary" disabled>Fill this page</button>
+  <label class="checkbox">
+    <input type="checkbox" id="overwrite">
+    Overwrite fields that already have an answer
+  </label>
+  <label class="checkbox">
+    <input type="checkbox" id="track-on-fill" checked>
+    Add to my job tracker when filling
+  </label>
+
+  <div id="result" class="result" hidden></div>
+  <div id="skills-missed" class="result missed" hidden></div>
+  <button id="copy-skills-report" class="link" type="button" hidden>Copy skills report</button>
+
+  <section class="tracker">
+    <button id="track" class="secondary" disabled>Track this job</button>
+    <p id="tracker-status" class="muted" role="status">Checking job tracker…</p>
+    <div id="tracker-setup" hidden>
+      <p class="muted">To connect it, run this in Terminal from the tracker's folder:</p>
+      <code id="connect-command"></code>
+      <button id="copy-command" class="link" type="button">Copy command</button>
+    </div>
+    <div id="track-result" class="result" hidden></div>
+  </section>
+
+  <button id="edit-profile" class="link">Edit my profile</button>
+  <script src="skills.js"></script>
+  <script src="resume-text.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
